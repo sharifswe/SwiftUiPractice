@@ -10,7 +10,7 @@ import SwiftUI
 
 struct AddBudgetCategoryView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss //context.pop()
 
     @State private var title: String = ""
     @State private var total: Double = 100

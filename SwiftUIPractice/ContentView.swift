@@ -16,42 +16,26 @@ struct ContentView: View {
         animation: .default
     )
     private var budgetCategoryResults: FetchedResults<BudgetCategory>
-
-    private func deleteCategories(at offsets: IndexSet) {
-        for index in offsets {
-            viewContext.delete(budgetCategoryResults[index])
-        }
-        do {
-            try viewContext.save()
-        } catch {
-            print("Failed to delete budget category: \(error.localizedDescription)")
+    var total: Double{
+        budgetCategoryResults.reduce(0){
+            result,budgetcategory in return result + budgetcategory.total
         }
     }
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(budgetCategoryResults) { budgetCategory in
-                    HStack {
-                        Text(budgetCategory.title ?? "")
-                        Spacer()
-                        Text(budgetCategory.total, format: .currency(code: "USD"))
-                            .foregroundStyle(.secondary)
+            BudgetListView(budgetCategoryResults: budgetCategoryResults, total: total)
+                .navigationTitle("Budget")
+                .sheet(isPresented: $isPresented) {
+                    AddBudgetCategoryView()
+                }
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Add Category") {
+                            isPresented = true
+                        }
                     }
                 }
-                .onDelete(perform: deleteCategories)
-            }
-            .navigationTitle("Budget")
-            .sheet(isPresented: $isPresented) {
-                AddBudgetCategoryView()
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Add Category") {
-                        isPresented = true
-                    }
-                }
-            }
         }
     }
 }
