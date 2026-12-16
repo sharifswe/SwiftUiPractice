@@ -28,11 +28,13 @@ struct BudgetListView: View {
             if !budgetCategoryResults.isEmpty {
                 Section {
                     ForEach(budgetCategoryResults) { budgetCategoryResult in
-                        HStack {
-                            Text(budgetCategoryResult.title ?? "")
-                            Spacer()
-                            Text(budgetCategoryResult.total, format: .currency(code: "USD"))
-                                .foregroundStyle(.secondary)
+                        NavigationLink(value: budgetCategoryResult) {
+                            HStack {
+                                Text(budgetCategoryResult.title ?? "")
+                                Spacer()
+                                Text(budgetCategoryResult.total, format: .currency(code: "USD"))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .onDelete(perform: deleteCategories)
@@ -45,6 +47,9 @@ struct BudgetListView: View {
             } else {
                 Text("No budget categories exist.")
             }
+        }
+        .navigationDestination(for: BudgetCategory.self) { budgetCategory in
+            BudgetDetailView(budgetCategory: budgetCategory)
         }
     }
 }
