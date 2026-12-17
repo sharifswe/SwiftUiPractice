@@ -32,8 +32,12 @@ struct BudgetListView: View {
                             HStack {
                                 Text(budgetCategoryResult.title ?? "")
                                 Spacer()
-                                Text(budgetCategoryResult.total, format: .currency(code: "USD"))
-                                    .foregroundStyle(.secondary)
+                                VStack(alignment: .trailing, spacing: 5){
+                                    Text(budgetCategoryResult.total, format: .currency(code: "USD"))
+                                        .foregroundStyle(.secondary)
+                                    Text("\(budgetCategoryResult.overSpent ? "Overspent":"Reamining") \(Text(budgetCategoryResult.remainingBudgetTotal as NSNumber,formatter: NumberFormatter.currency(code: "USD")))").frame(maxWidth: .infinity,alignment: .trailing).fontWeight(.bold).foregroundColor(budgetCategoryResult.overSpent ? .red : .green)}
+                            
+                           
                             }
                         }
                     }
@@ -47,7 +51,7 @@ struct BudgetListView: View {
             } else {
                 Text("No budget categories exist.")
             }
-        }
+        }.listStyle(.plain)
         .navigationDestination(for: BudgetCategory.self) { budgetCategory in
             BudgetDetailView(budgetCategory: budgetCategory)
         }

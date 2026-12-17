@@ -9,8 +9,25 @@ import SwiftUI
 
 struct BudgetDetailView: View {
     let budgetCategory: BudgetCategory
+    @Environment(\.managedObjectContext) private var viewContext
     @State private var title:String = ""
     @State private var total:String = ""
+    var isFormValid: Bool {
+        guard let totalAsDouble = Double(total) else {return false }
+        return !title.isEmpty && totalAsDouble > 0
+    }
+    private func saveTransaction(){
+        do {
+            let transaction = Transaction(context: viewContext)
+            transaction.title = title
+            transaction.total = Double(total)!
+            budgetCategory.addToTransactions(transaction)
+            try  viewContext.save()
+        } catch {
+            print(error)
+        }
+        
+    } 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(budgetCategory.title ?? "")
@@ -28,12 +45,22 @@ struct BudgetDetailView: View {
                 } header: {
                     Text("Add Transaction")
                 }
-                Button("Save Transaction"){}
+                HStack{
+                    Spacer()
+                    Button("Save Transaction"){
+                        saveTransaction()
+                    }.disabled(!isFormValid)
+                    Spacer()
+                }
             }
+            // Display the summary of the budget category
+             BudgetSummaryView(budgetCategory: budgetCategory)
+            // Display the transaction
+            TransactionListView(request: BudgetCategory.transactionsByCategoryRequest(budgetCategory))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .navigationTitle(budgetCategory.title ?? "Detail")
+        
     }
 }
 
