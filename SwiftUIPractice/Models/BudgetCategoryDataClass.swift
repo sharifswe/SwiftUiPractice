@@ -16,23 +16,28 @@ public class BudgetCategory: NSManagedObject{
         remainingBudgetTotal < 0
     }
 
-    var trasanctionsTotal:Double{
-        tranactionsArray.reduce(0){
-            result,transaction in result + transaction.total
+    var transactionsTotal: Double {
+        transactionsArray.reduce(0) { result, transaction in
+            result + transaction.total
         }
     }
-    var remainingBudgetTotal: Double{
-        self.total - trasanctionsTotal
+
+    var remainingBudgetTotal: Double {
+        self.total - transactionsTotal
     }
-    private var tranactionsArray: [Transaction ]{
-        guard let transactions = transactions else {return []}
-        let alltransactions = (transactions.allObjects as? [Transaction]) ?? []
-        return alltransactions.sorted{t1, t2 in t1.dataCreated! > t2.dataCreated!}
+
+    private var transactionsArray: [Transaction] {
+        guard let transactions else { return [] }
+        let allTransactions = (transactions.allObjects as? [Transaction]) ?? []
+        return allTransactions.sorted { t1, t2 in
+            (t1.dataCreated ?? .distantPast) > (t2.dataCreated ?? .distantPast)
+        }
     }
-    static func transactionsByCategoryRequest(_ budgetCategory:BudgetCategory ) ->NSFetchRequest<Transaction>{
+
+    static func transactionsByCategoryRequest(_ budgetCategory: BudgetCategory) -> NSFetchRequest<Transaction> {
         let request = Transaction.fetchRequest()
-        request.sortDescriptors = [NSSortDescriptor(key:"dataCreated",ascending: false)]
-        request.predicate = NSPredicate(format: "category = %@",budgetCategory)
+        request.sortDescriptors = [NSSortDescriptor(key: "dataCreated", ascending: false)]
+        request.predicate = NSPredicate(format: "category = %@", budgetCategory)
         return request
     }
     

@@ -11,6 +11,7 @@ struct BudgetListView: View {
     @Environment(\.managedObjectContext) private var viewContext
     let budgetCategoryResults: FetchedResults<BudgetCategory>
     let total: Double
+    let onEditBudgetCategory:(BudgetCategory)-> Void
 
     private func deleteCategories(at offsets: IndexSet) {
         for index in offsets {
@@ -29,16 +30,11 @@ struct BudgetListView: View {
                 Section {
                     ForEach(budgetCategoryResults) { budgetCategoryResult in
                         NavigationLink(value: budgetCategoryResult) {
-                            HStack {
-                                Text(budgetCategoryResult.title ?? "")
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 5){
-                                    Text(budgetCategoryResult.total, format: .currency(code: "USD"))
-                                        .foregroundStyle(.secondary)
-                                    Text("\(budgetCategoryResult.overSpent ? "Overspent":"Reamining") \(Text(budgetCategoryResult.remainingBudgetTotal as NSNumber,formatter: NumberFormatter.currency(code: "USD")))").frame(maxWidth: .infinity,alignment: .trailing).fontWeight(.bold).foregroundColor(budgetCategoryResult.overSpent ? .red : .green)}
-                            
-                           
-                            }
+                            BudgetCategoryRowView(budgetCategory: budgetCategoryResult)
+                        }
+                        .contentShape(Rectangle())
+                        .onLongPressGesture {
+                            onEditBudgetCategory(budgetCategoryResult)
                         }
                     }
                     .onDelete(perform: deleteCategories)
@@ -51,9 +47,31 @@ struct BudgetListView: View {
             } else {
                 Text("No budget categories exist.")
             }
-        }.listStyle(.plain)
+        }
+        .listStyle(.plain)
         .navigationDestination(for: BudgetCategory.self) { budgetCategory in
             BudgetDetailView(budgetCategory: budgetCategory)
+        }
+    }
+}
+
+private struct BudgetCategoryRowView: View {
+    @ObservedObject var budgetCategory: BudgetCategory
+
+    var body: some View {
+        HStack {
+            Text(budgetCategory.title ?? "")
+            Spacer()
+            VStack(alignment: .trailing, spacing: 5) {
+                Text(budgetCategory.total, format: .currency(code: "USD"))
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(budgetCategory.overSpent ? "Overspent" : "Remaining")
+                    Text(budgetCategory.remainingBudgetTotal, format: .currency(code: "USD"))
+                }
+                .font(.caption.bold())
+                .foregroundStyle(budgetCategory.overSpent ? .red : .green)
+            }
         }
     }
 }

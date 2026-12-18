@@ -8,59 +8,76 @@ import CoreData
 import SwiftUI
 
 struct BudgetDetailView: View {
-    let budgetCategory: BudgetCategory
+    @ObservedObject var budgetCategory: BudgetCategory
     @Environment(\.managedObjectContext) private var viewContext
-    @State private var title:String = ""
-    @State private var total:String = ""
-    var isFormValid: Bool {
-        guard let totalAsDouble = Double(total) else {return false }
-        return !title.isEmpty && totalAsDouble > 0
+    @State private var title: String = ""
+    @State private var total: String = ""
+
+    private var isFormValid: Bool {
+        guard let totalAsDouble = Double(total) else { return false }
+        return !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && totalAsDouble > 0
     }
-    private func saveTransaction(){
+
+    private func saveTransaction() {
+        guard let totalAsDouble = Double(total) else { return }
         do {
             let transaction = Transaction(context: viewContext)
-            transaction.title = title
-            transaction.total = Double(total)!
+            transaction.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            transaction.total = totalAsDouble
             budgetCategory.addToTransactions(transaction)
-            try  viewContext.save()
+            try viewContext.save()
+            title = ""
+            total = ""
         } catch {
             print(error)
         }
-        
-    } 
+    }
+
+    private func deleteTransaction(_ transaction: Transaction) {
+        viewContext.delete(transaction)
+        do {
+            try viewContext.save()
+        } catch {
+            print(error)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(budgetCategory.title ?? "")
                 .font(.title2.bold())
-            HStack(spacing: 5){
+            HStack(spacing: 5) {
                 Text("Budget:")
                 Text(budgetCategory.total, format: .currency(code: "USD"))
                     .font(.headline)
                     .foregroundStyle(.secondary)
             }
-            Form{
-                Section{
-                    TextField("Title",text: $title)
-                    TextField("Subtitle",text: $total)
+            Form {
+                Section {
+                    TextField("Title", text: $title)
+                    TextField("Amount", text: $total)
+                        .keyboardType(.decimalPad)
                 } header: {
                     Text("Add Transaction")
                 }
-                HStack{
+                HStack {
                     Spacer()
-                    Button("Save Transaction"){
+                    Button("Save Transaction") {
                         saveTransaction()
-                    }.disabled(!isFormValid)
+                    }
+                    .disabled(!isFormValid)
+                    .buttonStyle(.bordered)
                     Spacer()
                 }
             }
-            // Display the summary of the budget category
-             BudgetSummaryView(budgetCategory: budgetCategory)
-            // Display the transaction
-            TransactionListView(request: BudgetCategory.transactionsByCategoryRequest(budgetCategory))
+            BudgetSummaryView(budgetCategory: budgetCategory)
+            TransactionListView(
+                request: BudgetCategory.transactionsByCategoryRequest(budgetCategory),
+                onDeleteTransaction: deleteTransaction
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        
     }
 }
 

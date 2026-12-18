@@ -6,10 +6,17 @@
 //
 import SwiftUI
 struct BudgetSummaryView: View {
-   @ObservedObject var budgetCategory: BudgetCategory //  @ObservedObject change state view
+    @ObservedObject var budgetCategory: BudgetCategory
+
     var body: some View {
-        VStack{
-            Text("\(budgetCategory.overSpent ? "Overspent":"Reamining") \(Text(budgetCategory.remainingBudgetTotal as NSNumber,formatter: NumberFormatter.currency(code: "USD")))").frame(maxWidth: .infinity).fontWeight(.bold).foregroundColor(budgetCategory.overSpent ? .red : .green)
+        VStack {
+            HStack(spacing: 4) {
+                Text(budgetCategory.overSpent ? "Overspent" : "Remaining")
+                Text(budgetCategory.remainingBudgetTotal, format: .currency(code: "USD"))
+            }
+            .frame(maxWidth: .infinity)
+            .fontWeight(.bold)
+            .foregroundStyle(budgetCategory.overSpent ? .red : .green)
         }
     }
 }

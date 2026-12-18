@@ -10,11 +10,17 @@ import SwiftUI
 
 struct AddBudgetCategoryView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @Environment(\.dismiss) private var dismiss //context.pop()
+    @Environment(\.dismiss) private var dismiss
+
+    private var budgetCategory: BudgetCategory?
 
     @State private var title: String = ""
     @State private var total: Double = 100
     @State private var messages: [String] = []
+
+    init(budgetCategory: BudgetCategory? = nil) {
+        self.budgetCategory = budgetCategory
+    }
 
     private func validateForm() -> Bool {
         messages.removeAll()
@@ -27,10 +33,10 @@ struct AddBudgetCategoryView: View {
         return messages.isEmpty
     }
 
-    private func save() {
-        let budgetCategory = BudgetCategory(context: viewContext)
-        budgetCategory.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        budgetCategory.total = total
+    private func saveOrUpdate() {
+        let category = budgetCategory ?? BudgetCategory(context: viewContext)
+        category.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        category.total = total
 
         do {
             try viewContext.save()
@@ -63,7 +69,13 @@ struct AddBudgetCategoryView: View {
                     }
                 }
             }
-            .navigationTitle("Add Category")
+            .onAppear {
+                if let budgetCategory {
+                    title = budgetCategory.title ?? ""
+                    total = budgetCategory.total
+                }
+            }
+            .navigationTitle(budgetCategory == nil ? "Add Category" : "Edit Category")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
@@ -73,7 +85,7 @@ struct AddBudgetCategoryView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         if validateForm() {
-                            save()
+                            saveOrUpdate()
                         }
                     }
                 }
